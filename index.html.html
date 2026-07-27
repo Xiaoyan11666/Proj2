@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IxD Project 2: Breath Sound Assessment</title>
+    <style>
+        * { 
+            box-sizing: border-box; 
+            margin: 0; 
+            padding: 0; 
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; 
+        }
+
+        body { 
+            background-color: #F8FAFC; 
+            color: #1E293B; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            min-height: 100vh; 
+            padding: 40px; 
+        }
+
+        /* 整体容器对齐设计稿的微卡片悬浮感 */
+        .screen { 
+            background: #FFFFFF; 
+            width: 100%; 
+            max-width: 1200px; 
+            min-height: 780px; 
+            border-radius: 12px; 
+            padding: 60px 80px; 
+            display: none; 
+            position: relative;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.01);
+        }
+
+        .screen.active { 
+            display: flex; 
+            flex-direction: column; 
+        }
+
+        #page-welcome {
+            justify-content: center;
+            align-items: center;
+        }
+
+        .welcome-card { 
+            background: #FFFFFF; 
+            border-radius: 24px; 
+            padding: 60px 50px; 
+            text-align: center; 
+            max-width: 760px; 
+            width: 100%;
+        }
+
+        .icon-stethoscope { 
+            margin-bottom: 30px; 
+            display: flex;
+            justify-content: center;
+        }
+
+        h1 { 
+            font-size: 24px; 
+            font-weight: 700; 
+            color: #0F172A;
+            margin-bottom: 32px; 
+        }
+
+        h2 { 
+            font-size: 22px; 
+            font-weight: 700; 
+            color: #0F172A; 
+        }
+
+        .header-area {
+            margin-bottom: 40px;
+        }
+
+        p { 
+            color: #64748B; 
+            line-height: 1.6; 
+            font-size: 15px;
+            margin-bottom: 40px; 
+            white-space: pre-line;
+        }
+
+        .welcome-card p {
+            color: #64748B;
+            text-align: left;
+        }
+
+        /* 统一对齐设计稿里的标志性深蓝色按钮 */
+        .btn { 
+            border: none; 
+            padding: 14px 48px; 
+            font-size: 15px; 
+            font-weight: 600; 
+            border-radius: 6px; 
+            cursor: pointer; 
+            transition: background 0.2s;
+        }
+
+        .btn-primary {
+            background-color: #2563EB; 
+            color: white; 
+        }
+
+        .btn-primary:hover { 
+            background-color: #1D4ED8; 
+        }
+
+        /* 底部操作按钮颜色对齐 UI 的深蓝调 */
+        .btn-action-blue {
+            background-color: #2563EB;
+            color: white;
+        }
+        .btn-action-blue:hover {
+            background-color: #1D4ED8;
+        }
+
+        .split-container { 
+            display: flex; 
+            gap: 60px; 
+            flex: 1; 
+        }
+
+        .video-box { 
+            flex: 1.3; 
+            background-color: #1E2533; 
+            border-radius: 12px; 
+            display: flex; 
+            flex-direction: column; 
+            justify-content: center; 
+            align-items: center; 
+            padding: 40px; 
+            position: relative;
+        }
+
+        .play-btn { 
+            width: 56px; 
+            height: 56px; 
+            border-radius: 50%; 
+            border: 2px solid white; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            color: white; 
+            margin-bottom: 20px; 
+            cursor: pointer;
+        }
+
+        .video-title { 
+            color: #94A3B8; 
+            font-size: 14px; 
+            margin-bottom: 0; 
+        }
+
+        .right-panel { 
+            flex: 1; 
+            display: flex; 
+            flex-direction: column; 
+        }
+
+        .prompt-label { 
+            font-size: 15px; 
+            font-weight: 700; 
+            color: #1E293B; 
+            margin-bottom: 12px;
+        }
+
+        .prompt-desc { 
+            font-size: 14px; 
+            color: #64748B; 
+            margin-bottom: 20px; 
+        }
+
+        textarea { 
+            width: 100%; 
+            flex: 1; 
+            min-height: 200px; 
+            border: 1px solid #CBD5E1; 
+            border-radius: 8px; 
+            padding: 20px; 
+            font-size: 14px; 
+            color: #334155;
+            resize: none; 
+            background-color: #FFFFFF;
+        }
+
+        textarea::placeholder {
+            color: #94A3B8;
+        }
+
+        .btn-next {
+            background-color: #E2E8F0;
+            color: #94A3B8;
+            align-self: flex-end;
+            margin-top: 30px;
+        }
+
+        .btn-next:not(:disabled) {
+            background-color: #2563EB;
+            color: white;
+        }
+
+        .drag-drop-area { 
+            display: flex; 
+            gap: 50px; 
+            flex: 1; 
+            margin-bottom: 40px;
+        }
+
+        .list-container { 
+            flex: 1; 
+            display: flex; 
+            flex-direction: column; 
+            gap: 16px; 
+        }
+
+        /* 1:1 还原截图中：纯白底色、微阴影、浅灰边框、#334155字体的拖拽卡片 */
+        .draggable-item { 
+            background: #FFFFFF; 
+            border: 1px solid #E2E8F0; 
+            border-radius: 12px; 
+            padding: 20px 24px; 
+            cursor: grab; 
+            display: flex; 
+            align-items: center; 
+            gap: 20px; 
+            font-size: 14px; 
+            color: #334155;          /* 完美的 334155 颜色 */
+            box-shadow: 0 2px 4px rgba(0,0,0,0.01);
+            line-height: 1.6;
+        }
+
+        .draggable-item:active {
+            cursor: grabbing;
+        }
+
+        /* 裸露的 6 点手柄容器 */
+        .drag-handle {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 20px;
+            cursor: grab;
+        }
+
+        /* 还原右侧带虚线的槽位 */
+        .drop-slot { 
+            background: #FFFFFF; 
+            border: 1px dashed #CBD5E1; 
+            border-radius: 12px; 
+            min-height: 78px; 
+            display: flex; 
+            align-items: center; 
+            padding: 0 24px; 
+        }
+
+        .slot-number { 
+            font-size: 24px; 
+            font-weight: 700; 
+            color: #94A3B8; 
+            margin-right: 24px;
+        }
+
+        .footer-btn-area {
+            display: flex;
+            justify-content: center;
+            margin-top: auto;
+        }
+
+        /* 弹窗遮罩 */
+        .overlay { 
+            position: fixed; 
+            top: 0; left: 0; width: 100%; height: 100%; 
+            background: rgba(0, 0, 0, 0.4); 
+            display: none; 
+            justify-content: center; 
+            align-items: center; 
+            z-index: 1000; 
+        }
+
+        .popover { 
+            background: #FFFFFF; 
+            border-radius: 16px; 
+            padding: 40px; 
+            width: 100%; 
+            max-width: 520px; 
+            text-align: center; 
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .error-icon { 
+            width: 80px; 
+            height: 80px; 
+            background: #DC2626; 
+            border-radius: 8px; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            margin: 0 auto 24px; 
+        }
+
+        .popover h3 {
+            font-size: 22px;
+            color: #991B1B;
+            font-weight: 700;
+            margin-bottom: 16px;
+        }
+
+        .popover p {
+            font-size: 14px;
+            color: #475569;
+            line-height: 1.6;
+            margin-bottom: 32px;
+            text-align: center;
+        }
+
+        .btn-dialog {
+            background-color: #1E3A8A;
+            color: white;
+            padding: 14px 40px;
+        }
+
+        /* 结果页 */
+        .success-header {
+            text-align: center;
+            margin-top: 40px;
+            margin-bottom: 40px;
+        }
+
+        .success-icon { 
+            width: 72px; 
+            height: 72px; 
+            background: #22C55E; 
+            border-radius: 50%; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            margin: 0 auto 24px; 
+        }
+
+        .success-header h2 {
+            color: #15803D;
+            font-size: 24px;
+            margin-bottom: 16px;
+        }
+
+        .score-text { 
+            font-size: 16px; 
+            font-weight: 600; 
+            color: #1E293B; 
+        }
+
+        .reflection-card { 
+            background: #FFFFFF; 
+            border: 1px solid #E2E8F0; 
+            border-radius: 12px; 
+            padding: 40px; 
+            max-width: 680px; 
+            margin: 0 auto 40px; 
+            width: 100%; 
+        }
+
+        .prompt-label-center {
+            display: block;
+            font-size: 15px;
+            font-weight: 700;
+            color: #1E293B;
+            text-align: center;
+            margin-bottom: 16px;
+        }
+
+        .prompt-desc-center {
+            font-size: 14px;
+            color: #64748B;
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .reflection-card textarea {
+            min-height: 140px;
+        }
+
+        .btn-restart {
+            background-color: #1E3A8A;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="screen active" id="page-welcome">
+        <div class="welcome-card">
+            <div class="icon-stethoscope">
+                <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4.8 2.2A3 3 0 0 0 2 5.2v2a7 7 0 0 0 14 0v-2a3 3 0 0 0-2.8-3"/>
+                    <path d="M9 14v5a3 3 0 0 0 6 0v-5"/>
+                    <path d="M12 22v-3"/>
+                    <circle cx="12" cy="5" r="1"/>
+                </svg>
+            </div>
+            <h1>Clinical Nursing Skills: Breath Sound Assessment</h1>
+            <p>Scenario: Listening for Possible Bronchitis.
+
+You are a student nurse in a clinical skills lab. Your task is to use a stethoscope to listen to a patient’s breath sounds and identify whether they may need further assessment for bronchitis. This scenario teaches proper technique, not diagnosis.</p>
+            <button class="btn btn-action-blue" onclick="goToScreen('page-reflection')">Start Lesson</button>
+        </div>
+    </div>
+
+    <div class="screen" id="page-reflection">
+        <div class="header-area">
+            <h2>Phase 1: Video Tutorial & Reflection</h2>
+        </div>
+        <div class="split-container">
+            <div class="video-box">
+                <div class="play-btn">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                        <polygon points="5 3 19 12 5 21 5 3"/>
+                    </svg>
+                </div>
+                <p class="video-title">Video Demonstration: Proper Stethoscope Placement</p>
+            </div>
+            <div class="right-panel">
+                <label class="prompt-label">Active Encoding Prompt:</label>
+                <p class="prompt-desc">Explain in your own words: What are the core safety and preparation steps you must take BEFORE and AFTER you place the stethoscope on the patient?</p>
+                <textarea id="my-reflection-text" placeholder="Type your clinical summary here..." onkeyup="validateTextArea()"></textarea>
+                <button class="btn btn-next" id="btn-reflection-next" disabled onclick="goToScreen('page-assessment')">Next Step</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="screen" id="page-assessment">
+        <div class="header-area">
+            <h2>Phase 2: Sequential Order Assessment</h2>
+        </div>
+        <div class="drag-drop-area">
+            <div class="list-container" id="left-cards-box"></div>
+            <div class="list-container" id="right-slots-box"></div>
+        </div>
+        <div class="footer-btn-area">
+            <button class="btn btn-action-blue" onclick="checkMyAnswer()">Check Output</button>
+        </div>
+    </div>
+
+    <div class="overlay" id="my-error-popover">
+        <div class="popover">
+            <div class="error-icon">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>
+                    <line x1="12" y1="9" x2="12" y2="13"/>
+                    <line x1="12" y1="17" x2="12.01" y2="17"/>
+                </svg>
+            </div>
+            <h3>Sequence Order Notice</h3>
+            <p>That is not quite correct, but don't worry! Let's reframe this error as diagnostic feedback.Think about the logical flow of clinical preparation: What must you instruct the patient to do BEFORE you place the stethoscope and listen to their breathing?</p>
+            <button class="btn btn-restart" onclick="hideErrorWindow()">Try Again / Modify</button>
+        </div>
+    </div>
+
+    <div class="screen" id="page-results">
+        <div class="success-header">
+            <div class="success-icon">
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12"/>
+                </svg>
+            </div>
+            <h2>Task Completed Successfully!</h2>
+            <div class="score-text">Your Evaluation Score: 6 / 6 (100%)</div>
+        </div>
+        <div class="reflection-card">
+            <label class="prompt-label-center">Final Self-Regulation Reflection:</label>
+            <p class="prompt-desc-center">What is your instinctive response when things go wrong in a clinical setting—blame, curiosity, or adaptation?</p>
+            <textarea placeholder="Type your reflection response here..."></textarea>
+        </div>
+        <div class="footer-btn-area">
+            <button class="btn btn-restart" onclick="restartEverything()">Reset & Restart Lesson</button>
+        </div>
+    </div>
+
+    <script>
+        const correctOrderIds = ["step-1", "step-2", "step-3", "step-4", "step-5", "step-6"];
+
+        const scrambledStepsData = [
+            { id: "step-3", text: "Place the stethoscope diaphragm firmly on the patient's bare skin in a systematic zigzag pattern." },
+            { id: "step-1", text: "Introduce yourself to the patient and explain the lung auscultation procedure." },
+            { id: "step-6", text: "Sanitize the stethoscope chestpiece and eartips immediately after completing the assessment." },
+            { id: "step-2", text: "Instruct the patient to sit upright and breathe deeply through their open mouth." },
+            { id: "step-5", text: "Note any adventitious sounds, such as crackles or wheezes, as clinical indicators of potential bronchitis." },
+            { id: "step-4", text: "Listen attentively for at least one full respiratory cycle (inspiration and expiration) at each locus." }
+        ];
+
+        function goToScreen(screenId) {
+            document.getElementById('page-welcome').style.display = 'none';
+            document.getElementById('page-reflection').style.display = 'none';
+            document.getElementById('page-assessment').style.display = 'none';
+            document.getElementById('page-results').style.display = 'none';
+            
+            document.getElementById(screenId).style.display = 'flex';
+            document.getElementById(screenId).classList.add('active');
+
+            if (screenId === 'page-assessment') {
+                buildDragAndDropHTML();
+            }
+        }
+
+        function validateTextArea() {
+            const userInput = document.getElementById('my-reflection-text').value;
+            const nextBtn = document.getElementById('btn-reflection-next');
+            if (userInput.trim().length > 3) {
+                nextBtn.disabled = false;
+            } else {
+                nextBtn.disabled = true;
+            }
+        }
+
+        function buildDragAndDropHTML() {
+            const leftBox = document.getElementById('left-cards-box');
+            const rightBox = document.getElementById('right-slots-box');
+            
+            leftBox.innerHTML = '';
+            rightBox.innerHTML = '';
+
+            for (let i = 0; i < scrambledStepsData.length; i++) {
+                const item = scrambledStepsData[i];
+                const card = document.createElement('div');
+                card.className = 'draggable-item';
+                card.id = item.id;
+                card.draggable = true;
+                
+                // 完美还原最新截图：裸露的精细灰色六点手柄
+                card.innerHTML = `
+                    <div class="drag-handle">
+                        <svg width="12" height="18" viewBox="0 0 12 18" fill="none">
+                            <circle cx="3" cy="3" r="1.5" fill="#94A3B8"/>
+                            <circle cx="3" cy="9" r="1.5" fill="#94A3B8"/>
+                            <circle cx="3" cy="15" r="1.5" fill="#94A3B8"/>
+                            <circle cx="9" cy="3" r="1.5" fill="#94A3B8"/>
+                            <circle cx="9" cy="9" r="1.5" fill="#94A3B8"/>
+                            <circle cx="9" cy="15" r="1.5" fill="#94A3B8"/>
+                        </svg>
+                    </div>
+                    <div>${item.text}</div>
+                `;
+                
+                card.addEventListener('dragstart', onDragStart);
+                leftBox.appendChild(card);
+            }
+
+            for (let j = 1; j <= 6; j++) {
+                const slot = document.createElement('div');
+                slot.className = 'drop-slot';
+                slot.id = "slot-pos-" + j;
+                slot.innerHTML = `<span class="slot-number">${j}</span>`;
+                
+                slot.addEventListener('dragover', onDragOver);
+                slot.addEventListener('drop', onDropItem);
+                rightBox.appendChild(slot);
+            }
+        }
+
+        let currentMovingCard = null;
+
+        function onDragStart(event) {
+            currentMovingCard = this;
+        }
+
+        function onDragOver(event) {
+            event.preventDefault();
+        }
+
+        function onDropItem(event) {
+            event.preventDefault();
+            const slot = this;
+            
+            const oldCard = slot.querySelector('.draggable-item');
+            if (oldCard) {
+                document.getElementById('left-cards-box').appendChild(oldCard);
+            }
+            
+            slot.appendChild(currentMovingCard);
+        }
+
+        function checkMyAnswer() {
+            const slots = document.querySelectorAll('.drop-slot');
+            let allCorrect = true;
+
+            for (let k = 0; k < slots.length; k++) {
+                const currentSlot = slots[k];
+                const innerCard = currentSlot.querySelector('.draggable-item');
+                
+                if (!innerCard || innerCard.id !== correctOrderIds[k]) {
+                    allCorrect = false;
+                    break;
+                }
+            }
+
+            if (allCorrect === true) {
+                goToScreen('page-results');
+            } else {
+                document.getElementById('my-error-popover').style.display = 'flex';
+            }
+        }
+
+        function hideErrorWindow() {
+            document.getElementById('my-error-popover').style.display = 'none';
+            
+            // 答错智能自动重置卡片流，提升交互体验
+            const slots = document.querySelectorAll('.drop-slot');
+            const leftBox = document.getElementById('left-cards-box');
+            
+            slots.forEach(slot => {
+                const innerCard = slot.querySelector('.draggable-item');
+                if (innerCard) {
+                    leftBox.appendChild(innerCard);
+                }
+            });
+        }
+
+        function restartEverything() {
+            document.getElementById('my-reflection-text').value = '';
+            document.getElementById('btn-reflection-next').disabled = true;
+            goToScreen('page-welcome');
+        }
+    </script>
+</body>
+</html>
